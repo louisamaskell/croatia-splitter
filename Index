@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Croatia Holiday Splitter</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a18; min-height: 100vh; padding: 1.5rem 1rem; }
+  .container { max-width: 660px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #6b6a66; margin-bottom: 1rem; }
+  .sync-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #3b6d11; background: #eaf3de; border: 0.5px solid #97c459; border-radius: 8px; padding: 8px 12px; margin-bottom: 1rem; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #97c459; flex-shrink: 0; }
+  .sync-dot.offline { background: #993c1d; }
+  .rate-bar { background: #eaf3de; border: 0.5px solid #97c459; border-radius: 8px; padding: 10px 14px; margin-bottom: 1rem; }
+  .rate-bar label { font-size: 12px; color: #3b6d11; }
+  .rate-bar select { font-size: 13px; border: 0.5px solid #97c459; border-radius: 6px; padding: 5px 8px; background: #fff; color: #1a1a18; margin-top: 6px; }
+  .rate-row { display: grid; grid-template-columns: 1fr 100px; gap: 6px; align-items: center; margin-top: 6px; }
+  .rate-row label { font-size: 12px; color: #3b6d11; }
+  .rate-row input { font-size: 13px; border: 0.5px solid #97c459; border-radius: 6px; padding: 5px 8px; background: #fff; text-align: right; width: 100%; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 1rem; }
+  .tab { flex: 1; padding: 9px; text-align: center; font-size: 13px; font-weight: 500; border: 0.5px solid #dddcda; border-radius: 8px; cursor: pointer; background: #fff; color: #6b6a66; }
+  .tab.active { background: #1a1a18; color: #fff; border-color: #1a1a18; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .section { background: #fff; border: 0.5px solid #dddcda; border-radius: 12px; padding: 1.1rem; margin-bottom: .65rem; }
+  .section-title { font-size: 13px; font-weight: 500; color: #6b6a66; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: #f1efe8; border: 0.5px solid #dddcda; color: #6b6a66; }
+  .kr { display: grid; grid-template-columns: 1fr 120px; gap: 6px; align-items: center; margin-bottom: 7px; }
+  input[type="number"], input[type="text"], input[type="date"], select { font-size: 13px; border: 0.5px solid #c3c2b7; border-radius: 6px; padding: 5px 7px; background: #fff; color: #1a1a18; width: 100%; }
+  input[type="number"] { text-align: right; }
+  input:focus, select:focus { outline: none; border-color: #378add; }
+  .kitty-box input[type="number"] { border-color: #85b7eb; }
+  .sharers { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+  .sharers label { display: flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+  .sharers input[type="checkbox"] { width: 14px; height: 14px; accent-color: #1a1a18; cursor: pointer; }
+  .sharers-hint { font-size: 11px; color: #888780; margin-bottom: 5px; }
+  .divider { border: none; border-top: 0.5px solid #dddcda; margin: 14px 0; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: .75rem; }
+  .metric { background: #f1efe8; border-radius: 8px; padding: 10px 12px; }
+  .metric-label { font-size: 11px; color: #888780; margin-bottom: 3px; }
+  .metric-value { font-size: 16px; font-weight: 500; }
+  .results { background: #f1efe8; border: 0.5px solid #dddcda; border-radius: 12px; padding: 1.1rem; margin-bottom: .65rem; }
+  .results-title { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
+  .pcard { background: #fff; border: 0.5px solid #dddcda; border-radius: 10px; padding: 11px 13px; margin-bottom: 7px; }
+  .pname { font-size: 13px; font-weight: 500; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ptag { font-size: 10px; padding: 2px 6px; border-radius: 3px; font-weight: 400; }
+  .ptag-gbp { background: #faeeda; color: #854f0b; }
+  .ptag-eur { background: #e6f1fb; color: #185fa5; }
+  .plines { font-size: 12px; color: #6b6a66; line-height: 1.9; }
+  .plines strong { color: #1a1a18; }
+  .ptotal { font-size: 13px; font-weight: 500; margin-top: 6px; padding-top: 6px; border-top: 0.5px solid #dddcda; }
+  .gets { color: #0f6e56; }
+  .owes { color: #993c1d; }
+  .zero { color: #888780; }
+  .transfer-row { background: #fff; border: 0.5px solid #dddcda; border-radius: 10px; padding: 11px 13px; margin-bottom: 7px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .transfer-amt { margin-left: auto; font-size: 14px; font-weight: 500; }
+  .empty { font-size: 13px; color: #888780; }
+  .note { font-size: 11px; color: #888780; margin-top: 8px; }
+  .gbp-box { background: #faeeda; border: 0.5px solid #ef9f27; border-radius: 12px; padding: 1.1rem; margin-bottom: .65rem; }
+  .gbp-title { font-size: 13px; font-weight: 500; color: #854f0b; margin-bottom: 10px; }
+  .gbp-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 0.5px solid #f0c97a; font-size: 13px; flex-wrap: wrap; gap: 4px; }
+  .gbp-row:last-child { border-bottom: none; }
+  .gbp-name { color: #1a1a18; font-weight: 500; }
+  .gbp-amt { color: #854f0b; font-weight: 500; }
+  .gbp-sub { font-size: 11px; color: #ba7517; }
+  .kitty-box { background: #e6f1fb; border: 0.5px solid #85b7eb; border-radius: 12px; padding: 1.1rem; margin-bottom: .65rem; }
+  .kitty-title { font-size: 13px; font-weight: 500; color: #185fa5; margin-bottom: 10px; }
+  .kitty-balance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: .65rem; }
+  .kb { background: #e6f1fb; border: 0.5px solid #85b7eb; border-radius: 8px; padding: 10px 12px; text-align: center; }
+  .kb-label { font-size: 11px; color: #185fa5; margin-bottom: 3px; }
+  .kb-value { font-size: 16px; font-weight: 500; }
+  .spend-log { background: #fff; border: 0.5px solid #dddcda; border-radius: 12px; padding: 1.1rem; margin-bottom: .65rem; }
+  .spend-log-title { font-size: 13px; font-weight: 500; color: #6b6a66; margin-bottom: 10px; }
+  .spend-header { display: grid; grid-template-columns: 85px 1fr 85px 28px; gap: 6px; margin-bottom: 4px; }
+  .spend-header span { font-size: 11px; color: #888780; }
+  .spend-row-grid { display: grid; grid-template-columns: 85px 1fr 85px 28px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .del-btn { background: none; border: 0.5px solid #dddcda; border-radius: 6px; color: #888780; font-size: 13px; cursor: pointer; padding: 3px 7px; }
+  .del-btn:hover { background: #f1efe8; color: #993c1d; }
+  .add-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #185fa5; background: none; border: 0.5px dashed #85b7eb; border-radius: 8px; padding: 8px 12px; cursor: pointer; width: 100%; margin-top: 4px; }
+  .add-btn:hover { background: #e6f1fb; }
+  .spend-total-row { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; margin-top: 4px; border-top: 0.5px solid #dddcda; font-size: 13px; font-weight: 500; }
+  .activity-item { border: 0.5px solid #dddcda; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fafaf8; }
+  .activity-top { display: grid; grid-template-columns: 1fr 90px 70px 110px 28px; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .activity-add-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6b6a66; background: none; border: 0.5px dashed #dddcda; border-radius: 8px; padding: 8px 12px; cursor: pointer; width: 100%; margin-top: 4px; }
+  .activity-add-btn:hover { background: #f1efe8; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🇭🇷 Croatia Holiday Splitter</h1>
+  <p class="sub">Nikki · Julia · Rachael · Rhys · Louisa · Lucy (½ share, covered by Nikki)</p>
+
+  <div class="sync-bar">
+    <div class="sync-dot" id="syncDot"></div>
+    <span id="syncStatus">Connecting...</span>
+  </div>
+
+  <div class="rate-bar">
+    <label>Exchange rate</label>
+    <div class="rate-row" style="margin-top:6px">
+      <label>1 GBP = ? EUR</label>
+      <input type="number" id="fxRate" value="1.1589" step="0.0001" min="0.01" oninput="onRateChange()">
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('kitty')">🪙 Kitty</div>
+    <div class="tab" onclick="switchTab('expenses')">🧾 Expenses &amp; Settlement</div>
+  </div>
+
+  <div class="panel active" id="panel_kitty">
+    <div class="kitty-box">
+      <div class="kitty-title">Contributions — what everyone put in (€)</div>
+      <div class="kr"><label>Nikki</label><input type="number" id="k_nikki" placeholder="€0" min="0" step="10" oninput="saveKitty()"></div>
+      <div class="kr"><label>Julia</label><input type="number" id="k_julia" placeholder="€0" min="0" step="10" oninput="saveKitty()"></div>
+      <div class="kr"><label>Rachael</label><input type="number" id="k_rachael" placeholder="€0" min="0" step="10" oninput="saveKitty()"></div>
+      <div class="kr"><label>Rhys</label><input type="number" id="k_rhys" placeholder="€0" min="0" step="10" oninput="saveKitty()"></div>
+      <div class="kr"><label>Louisa</label><input type="number" id="k_louisa" placeholder="€0" min="0" step="10" oninput="saveKitty()"></div>
+      <div class="kr"><label>Lucy</label><input type="number" id="k_lucy" placeholder="€0" min="0" step="10" oninput="saveKitty()"></div>
+    </div>
+
+    <div class="kitty-balance">
+      <div class="kb"><div class="kb-label">Total in</div><div class="kb-value" id="kb_in">€0</div></div>
+      <div class="kb"><div class="kb-label">Total spent</div><div class="kb-value" id="kb_spent">€0</div></div>
+      <div class="kb"><div class="kb-label">Remaining</div><div class="kb-value" id="kb_left">€0</div></div>
+    </div>
+
+    <div class="spend-log">
+      <div class="spend-log-title">Spend log</div>
+      <div class="spend-header"><span>Date</span><span>Description</span><span style="text-align:right">Amount (€)</span><span></span></div>
+      <div id="spendRows"></div>
+      <button class="add-btn" onclick="addSpendRow()">+ Add item</button>
+      <div class="spend-total-row"><span>Total spent from kitty</span><span id="spendTotal">€0.00</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel_expenses">
+    <div class="section">
+      <div class="section-title">🏠 Accommodation <span class="badge">€ · ÷ 5.5</span></div>
+      <div style="display:grid;grid-template-columns:1fr 130px;gap:6px;margin-bottom:10px">
+        <input type="number" id="accom" placeholder="€0" min="0" step="50" oninput="saveExpenses()">
+        <select id="accomPayer" onchange="saveExpenses()">
+          <option value="">— who paid —</option>
+          <option>Nikki</option><option>Julia</option><option>Rachael</option><option>Rhys</option><option>Louisa</option>
+        </select>
+      </div>
+      <div class="sharers-hint">Who's splitting this?</div>
+      <div class="sharers" id="sh_accom"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🚗 Car hire <span class="badge">€ · ÷ sharers</span></div>
+      <div style="display:grid;grid-template-columns:1fr 130px;gap:6px;margin-bottom:10px">
+        <input type="number" id="car" placeholder="€0" min="0" step="50" oninput="saveExpenses()">
+        <select id="carPayer" onchange="saveExpenses()">
+          <option value="">— who paid —</option>
+          <option>Nikki</option><option>Julia</option><option>Rachael</option><option>Rhys</option><option>Louisa</option>
+        </select>
+      </div>
+      <div class="sharers-hint">Who's splitting this?</div>
+      <div class="sharers" id="sh_car"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🍷 Wine / drinks <span class="badge">€ · ÷ 5 adults</span></div>
+      <div style="display:grid;grid-template-columns:1fr 130px;gap:6px;margin-bottom:10px">
+        <input type="number" id="wine" placeholder="€0" min="0" step="20" oninput="saveExpenses()">
+        <select id="winePayer" onchange="saveExpenses()">
+          <option value="">— who paid —</option>
+          <option>Nikki</option><option>Julia</option><option>Rachael</option><option>Rhys</option><option>Louisa</option>
+        </select>
+      </div>
+      <div class="sharers-hint">Who's splitting this?</div>
+      <div class="sharers" id="sh_wine"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">✨ Other / activities <span class="badge">€</span></div>
+      <div id="activityRows"></div>
+      <button class="activity-add-btn" onclick="addActivity()">+ Add activity</button>
+    </div>
+
+    <hr class="divider">
+    <div class="gbp-box">
+      <div class="gbp-title">💷 GBP contributors — what to send in pounds</div>
+      <div id="gbpSummary"></div>
+    </div>
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="results" id="results"></div>
+    <div class="results" id="settlement" style="margin-top:.65rem"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, onValue, set, get } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+const firebaseConfig = {
+  databaseURL: 'https://croatia-holiday-spliter-default-rtdb.europe-west1.firebasedatabase.app'
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const people = ['Nikki','Julia','Rachael','Rhys','Louisa'];
+const gbpPayers = ['Rachael','Rhys','Louisa'];
+const fixedExps = ['accom','car','wine'];
+const defaultSharers = { accom: [...people,'Lucy'], car: [], wine: [...people] };
+
+let spendData = {};
+let activityData = {};
+let isUpdating = false;
+
+// ── Sync status ─────────────────────────────────────────────
+function setSync(online) {
+  document.getElementById('syncDot').className = 'sync-dot' + (online ? '' : ' offline');
+  document.getElementById('syncStatus').textContent = online ? 'Live — changes sync instantly' : 'Offline';
+}
+
+// ── Tab switching ────────────────────────────────────────────
+window.switchTab = function(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='kitty')||(i===1&&tab==='expenses')));
+  document.getElementById('panel_kitty').classList.toggle('active', tab==='kitty');
+  document.getElementById('panel_expenses').classList.toggle('active', tab==='expenses');
+};
+
+// ── Build fixed sharer checkboxes ────────────────────────────
+function buildFixedSharers() {
+  fixedExps.forEach(exp => {
+    const div = document.getElementById('sh_' + exp);
+    const names = exp === 'accom' || exp === 'food' ? [...people, 'Lucy'] : people;
+    div.innerHTML = '';
+    names.forEach(p => {
+      const checked = defaultSharers[exp].includes(p);
+      const lbl = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'sh_' + exp + '_' + p;
+      cb.checked = checked;
+      cb.addEventListener('change', saveExpenses);
+      lbl.appendChild(cb);
+      lbl.appendChild(document.createTextNode(' ' + p + (p==='Lucy' ? ' (½)' : '')));
+      div.appendChild(lbl);
+    });
+  });
+}
+
+// ── Helpers ──────────────────────────────────────────────────
+function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function sel(id) { return document.getElementById(id).value; }
+function fmtE(n) { return '€' + n.toFixed(2); }
+function fmtG(n) { return '£' + n.toFixed(2); }
+function rate() { return v('fxRate'); }
+
+function getFixedSharers(exp) {
+  const names = exp === 'accom' ? [...people,'Lucy'] : people;
+  return names.filter(p => {
+    const cb = document.getElementById('sh_' + exp + '_' + p);
+    return cb && cb.checked;
+  });
+}
+
+function sharerWeight(sharers, person) {
+  const lucyIn = sharers.includes('Lucy');
+  const total = sharers.reduce((a,p) => a + (p==='Lucy' ? 0.5 : 1), 0);
+  if (total === 0) return 0;
+  if (person === 'Lucy') return 0;
+  if (!sharers.includes(person)) return 0;
+  let w = 1;
+  if (person === 'Nikki' && lucyIn) w += 0.5;
+  return w / total;
+}
+
+function activitySharerWeight(sharers, person) {
+  const lucyIn = sharers.includes('Lucy');
+  const total = sharers.reduce((a,p) => a + (p==='Lucy' ? 0.5 : 1), 0);
+  if (total === 0) return 0;
+  if (person === 'Lucy') return 0;
+  if (!sharers.includes(person)) return 0;
+  let w = 1;
+  if (person === 'Nikki' && lucyIn) w += 0.5;
+  return w / total;
+}
+
+// ── Save functions ───────────────────────────────────────────
+window.saveKitty = function() {
+  if (isUpdating) return;
+  const data = {};
+  [...people, 'Lucy'].forEach(p => { data[p.toLowerCase()] = v('k_' + p.toLowerCase()); });
+  set(ref(db, 'kitty'), data);
+  calc();
+};
+
+window.onRateChange = function() {
+  if (isUpdating) return;
+  set(ref(db, 'fxRate'), v('fxRate'));
+  calc();
+};
+
+window.saveExpenses = function() {
+  if (isUpdating) return;
+  const data = {};
+  fixedExps.forEach(exp => {
+    data[exp] = { amt: v(exp), payer: sel(exp + 'Payer'), sharers: getFixedSharers(exp) };
+  });
+  set(ref(db, 'expenses'), data);
+  calc();
+};
+
+function saveActivities() {
+  if (isUpdating) return;
+  set(ref(db, 'activities'), activityData);
+  calc();
+}
+
+function saveSpend() {
+  if (isUpdating) return;
+  set(ref(db, 'spend'), spendData);
+  calc();
+}
+
+// ── Spend log ────────────────────────────────────────────────
+window.addSpendRow = function(id, date, desc, amt) {
+  const rowId = id || 's' + Date.now();
+  if (!id) {
+    spendData[rowId] = { date: '', desc: '', amt: 0 };
+    saveSpend();
+  }
+  renderSpendRow(rowId, date||'', desc||'', amt||'');
+};
+
+function renderSpendRow(rowId, date, desc, amt) {
+  const existing = document.getElementById(rowId);
+  if (existing) {
+    existing.querySelectorAll('input')[0].value = date;
+    existing.querySelectorAll('input')[1].value = desc;
+    existing.querySelectorAll('input')[2].value = amt || '';
+    return;
+  }
+  const div = document.createElement('div');
+  div.className = 'spend-row-grid';
+  div.id = rowId;
+
+  const di = document.createElement('input'); di.type='date'; di.value=date;
+  di.addEventListener('change', function() {
+    if (spendData[rowId]) spendData[rowId].date = this.value;
+    saveSpend();
+  });
+  const di2 = document.createElement('input'); di2.type='text'; di2.placeholder='e.g. Plodine'; di2.value=desc;
+  di2.addEventListener('input', function() {
+    if (spendData[rowId]) spendData[rowId].desc = this.value;
+    saveSpend();
+  });
+  const di3 = document.createElement('input'); di3.type='number'; di3.placeholder='€0'; di3.min='0'; di3.step='0.01'; di3.value=amt||'';
+  di3.addEventListener('input', function() {
+    if (spendData[rowId]) spendData[rowId].amt = parseFloat(this.value)||0;
+    saveSpend();
+  });
+  const btn = document.createElement('button'); btn.className='del-btn'; btn.textContent='✕';
+  btn.addEventListener('click', function() {
+    delete spendData[rowId];
+    div.remove();
+    saveSpend();
+  });
+  div.appendChild(di); div.appendChild(di2); div.appendChild(di3); div.appendChild(btn);
+  document.getElementById('spendRows').appendChild(div);
+}
+
+// ── Activities ───────────────────────────────────────────────
+window.addActivity = function(id, name, amt, payer, sharers, currency) {
+  const actId = id || 'a' + Date.now();
+  if (!id) {
+    activityData[actId] = { name:'', amt:0, payer:'', sharers:[...people,'Lucy'], currency:'EUR' };
+    saveActivities();
+  }
+  renderActivity(actId, name||'', amt||0, payer||'', sharers||[...people,'Lucy'], currency||'EUR');
+};
+
+function renderActivity(actId, name, amt, payer, sharers, currency) {
+  const existing = document.getElementById(actId);
+  if (existing) {
+    existing.querySelector('input[type="text"]').value = name;
+    existing.querySelector('input[type="number"]').value = amt || '';
+    existing.querySelector('select.item-currency').value = currency || 'EUR';
+    existing.querySelector('select.payer-sel').value = payer || '';
+    existing.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.checked = sharers.includes(cb.dataset.person);
+    });
+    return;
+  }
+  const div = document.createElement('div');
+  div.className = 'activity-item';
+  div.id = actId;
+
+  const top = document.createElement('div');
+  top.className = 'activity-top';
+
+  const ni = document.createElement('input'); ni.type='text'; ni.placeholder='Activity name'; ni.value=name;
+  ni.addEventListener('input', function() {
+    if (activityData[actId]) activityData[actId].name = this.value;
+    saveActivities();
+  });
+
+  const ai = document.createElement('input'); ai.type='number'; ai.placeholder='0'; ai.min='0'; ai.step='1'; ai.value=amt||'';
+  ai.addEventListener('input', function() {
+    if (activityData[actId]) activityData[actId].amt = parseFloat(this.value)||0;
+    saveActivities();
+  });
+
+  const curSel = document.createElement('select'); curSel.className='item-currency';
+  ['EUR','GBP','USD'].forEach(c => {
+    const o = document.createElement('option'); o.value=c; o.textContent=c;
+    if (c === (currency||'EUR')) o.selected=true;
+    curSel.appendChild(o);
+  });
+  curSel.addEventListener('change', function() {
+    if (activityData[actId]) activityData[actId].currency = this.value;
+    saveActivities();
+  });
+
+  const payerSel = document.createElement('select'); payerSel.className='payer-sel';
+  const defO = document.createElement('option'); defO.value=''; defO.textContent='— who paid —';
+  payerSel.appendChild(defO);
+  people.forEach(p => {
+    const o = document.createElement('option'); o.value=p; o.textContent=p;
+    if (p === payer) o.selected=true;
+    payerSel.appendChild(o);
+  });
+  payerSel.addEventListener('change', function() {
+    if (activityData[actId]) activityData[actId].payer = this.value;
+    saveActivities();
+  });
+
+  const delBtn = document.createElement('button'); delBtn.className='del-btn'; delBtn.textContent='✕';
+  delBtn.addEventListener('click', function() {
+    delete activityData[actId];
+    div.remove();
+    saveActivities();
+  });
+
+  top.appendChild(ni); top.appendChild(ai); top.appendChild(curSel); top.appendChild(payerSel); top.appendChild(delBtn);
+
+  const hint = document.createElement('div'); hint.className='sharers-hint'; hint.textContent="Who's splitting this?";
+  const sharerDiv = document.createElement('div'); sharerDiv.className='sharers';
+
+  [...people,'Lucy'].forEach(p => {
+    const lbl = document.createElement('label');
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.dataset.person=p;
+    cb.checked = sharers.includes(p);
+    cb.addEventListener('change', function() {
+      if (activityData[actId]) {
+        const checked = [...div.querySelectorAll('input[type="checkbox"]:checked')].map(c=>c.dataset.person);
+        activityData[actId].sharers = checked;
+      }
+      saveActivities();
+    });
+    lbl.appendChild(cb);
+    lbl.appendChild(document.createTextNode(' ' + p + (p==='Lucy'?' (½)':'')));
+    sharerDiv.appendChild(lbl);
+  });
+
+  div.appendChild(top); div.appendChild(hint); div.appendChild(sharerDiv);
+  document.getElementById('activityRows').appendChild(div);
+}
+
+// ── Calc ─────────────────────────────────────────────────────
+function calc() {
+  const r = rate();
+
+  // Kitty
+  const kitty = {};
+  [...people,'Lucy'].forEach(p => { kitty[p] = v('k_' + p.toLowerCase()); });
+  const kittyTotal = Object.values(kitty).reduce((a,b)=>a+b,0);
+  const spendTotal = Object.values(spendData).reduce((a,s)=>a+(s.amt||0),0);
+  const kittyLeft = kittyTotal - spendTotal;
+  document.getElementById('kb_in').textContent = fmtE(kittyTotal);
+  document.getElementById('kb_spent').textContent = fmtE(spendTotal);
+  document.getElementById('kb_left').textContent = fmtE(kittyLeft);
+  document.getElementById('kb_left').style.color = kittyLeft < 0 ? '#993c1d' : '#1a1a18';
+  document.getElementById('spendTotal').textContent = fmtE(spendTotal);
+
+  // Fixed expenses
+  const costs = { accom: v('accom'), car: v('car'), wine: v('wine') };
+
+  const paid = {}; people.forEach(p => paid[p] = kitty[p]);
+  const owed = {}; people.forEach(p => owed[p] = kitty[p]);
+
+  fixedExps.forEach(exp => {
+    const payer = sel(exp + 'Payer');
+    if (payer && people.includes(payer)) paid[payer] += costs[exp];
+    const sharers = getFixedSharers(exp);
+    people.forEach(p => { owed[p] += costs[exp] * sharerWeight(sharers, p); });
+  });
+
+  // Activities
+  const actVals = Object.values(activityData);
+  actVals.forEach(act => {
+    const actAmt = (act.currency === 'GBP') ? (act.amt||0) * r : (act.amt||0);
+    if (act.payer && people.includes(act.payer)) paid[act.payer] += actAmt;
+    const sh = act.sharers || [];
+    people.forEach(p => { owed[p] += actAmt * activitySharerWeight(sh, p); });
+  });
+
+  const net = {}; people.forEach(p => { net[p] = paid[p] - owed[p]; });
+
+  const totalActEUR = actVals.reduce((a,act) => a + ((act.currency==='GBP') ? (act.amt||0)*r : (act.amt||0)), 0);
+  const totalExp = Object.values(costs).reduce((a,b)=>a+b,0) + totalActEUR;
+
+  // Lucy share
+  const lucyShare = fixedExps.reduce((sum,exp) => {
+    const sharers = getFixedSharers(exp);
+    if (!sharers.includes('Lucy')) return sum;
+    const total = sharers.reduce((a,p)=>a+(p==='Lucy'?0.5:1),0);
+    return sum + costs[exp]*(0.5/total);
+  },0) + actVals.reduce((sum,act) => {
+    const sh = act.sharers||[];
+    if (!sh.includes('Lucy')) return sum;
+    const total = sh.reduce((a,p)=>a+(p==='Lucy'?0.5:1),0);
+    const actAmt = (act.currency==='GBP')?(act.amt||0)*r:(act.amt||0);
+    return sum + actAmt*(0.5/total);
+  },0);
+
+  // GBP box
+  const gbpHtml = gbpPayers.map(p => {
+    const shareEUR = owed[p]-kitty[p];
+    const totalEUR = shareEUR+kitty[p];
+    return '<div class="gbp-row"><span class="gbp-name">'+p+'</span><span><span class="gbp-amt">'+fmtG(totalEUR/r)+'</span><span class="gbp-sub"> '+fmtE(totalEUR)+' total | kitty '+fmtG(kitty[p]/r)+' + costs '+fmtG(shareEUR/r)+'</span></span></div>';
+  }).join('');
+  document.getElementById('gbpSummary').innerHTML = gbpHtml;
+
+  document.getElementById('summaryGrid').innerHTML =
+    '<div class="metric"><div class="metric-label">Total expenses</div><div class="metric-value">'+fmtE(totalExp)+'</div></div>'+
+    '<div class="metric"><div class="metric-label">Kitty loaded</div><div class="metric-value">'+fmtE(kittyTotal)+'</div></div>'+
+    '<div class="metric"><div class="metric-label">Kitty remaining</div><div class="metric-value">'+fmtE(kittyLeft)+'</div></div>';
+
+  // Per person
+  let html = '<div class="results-title">Per person breakdown</div>';
+  people.forEach(p => {
+    const isGBP = gbpPayers.includes(p);
+    const myNet = net[p], isPos=myNet>0.005, isNeg=myNet<-0.005;
+    const tag = isGBP ? '<span class="ptag ptag-gbp">pays £</span>' : '<span class="ptag ptag-eur">pays €</span>';
+    const shareEUR = owed[p]-kitty[p];
+    const netLine = isPos ? 'Gets back: '+fmtE(myNet)+(isGBP?' / '+fmtG(myNet/r):'')
+                  : isNeg ? 'Still owes: '+fmtE(Math.abs(myNet))+(isGBP?' / '+fmtG(Math.abs(myNet)/r):'')
+                  : 'Settled ✓';
+    html += '<div class="pcard"><div class="pname">'+p+' '+tag+'</div><div class="plines">Kitty contribution: <strong>'+fmtE(kitty[p])+(isGBP?' / '+fmtG(kitty[p]/r):'')+'</strong><br>Paid upfront: <strong>'+fmtE(paid[p]-kitty[p])+'</strong><br>Fair share of costs: <strong>'+fmtE(shareEUR)+(isGBP?' / '+fmtG(shareEUR/r):'')+'</strong></div><div class="ptotal '+(isPos?'gets':isNeg?'owes':'zero')+'">'+netLine+'</div></div>';
+  });
+
+  html += '<div class="pcard"><div class="pname">Lucy <span class="ptag ptag-eur">pays €</span></div><div class="plines">Kitty contribution: <strong>'+fmtE(kitty['Lucy'])+'</strong></div><div class="ptotal zero">Share total: '+fmtE(lucyShare)+' / '+fmtG(lucyShare/r)+'</div></div>';
+
+  // Rachael & Rhys combined
+  const rrK = kitty['Rachael']+kitty['Rhys'];
+  const rrP = (paid['Rachael']-kitty['Rachael'])+(paid['Rhys']-kitty['Rhys']);
+  const rrS = (owed['Rachael']-kitty['Rachael'])+(owed['Rhys']-kitty['Rhys']);
+  const rrN = net['Rachael']+net['Rhys'];
+  const rrPos=rrN>0.005, rrNeg=rrN<-0.005;
+  html += '<div class="pcard" style="border-color:#85b7eb;background:#f0f7ff"><div class="pname">Rachael &amp; Rhys <span class="ptag ptag-gbp">combined</span></div><div class="plines">Kitty contribution: <strong>'+fmtE(rrK)+' / '+fmtG(rrK/r)+'</strong><br>Paid upfront: <strong>'+fmtE(rrP)+'</strong><br>Fair share of costs: <strong>'+fmtE(rrS)+' / '+fmtG(rrS/r)+'</strong></div><div class="ptotal '+(rrPos?'gets':rrNeg?'owes':'zero')+'">'+(rrPos?'Gets back: '+fmtE(rrN)+' / '+fmtG(rrN/r):rrNeg?'Still owes: '+fmtE(Math.abs(rrN))+' / '+fmtG(Math.abs(rrN)/r):'Settled ✓')+'</div></div>';
+
+  document.getElementById('results').innerHTML = html;
+
+  // Settlement
+  const bal = {}; people.forEach(p => { bal[p] = Math.round(net[p]*100)/100; });
+  const d = Object.entries(bal).filter(([,v])=>v<-0.01).sort((a,b)=>a[1]-b[1]).map(([n,v])=>({name:n,amt:Math.abs(v)}));
+  const c = Object.entries(bal).filter(([,v])=>v>0.01).sort((a,b)=>b[1]-a[1]).map(([n,v])=>({name:n,amt:v}));
+  const transfers = [];
+  let di=0,ci=0;
+  while(di<d.length&&ci<c.length){
+    const amt=Math.min(d[di].amt,c[ci].amt);
+    if(amt>0.01){ const isGBP=gbpPayers.includes(d[di].name); transfers.push({from:d[di].name,to:c[ci].name,eur:amt,gbp:amt/r,inGBP:isGBP}); }
+    d[di].amt-=amt;c[ci].amt-=amt;
+    if(d[di].amt<0.01)di++;if(c[ci].amt<0.01)ci++;
+  }
+
+  // Merge Rachael & Rhys
+  const merged = [];
+  transfers.forEach(t => {
+    if (t.from==='Rachael'||t.from==='Rhys') {
+      const ex = merged.find(m=>m.combined&&m.to===t.to);
+      if (ex) { ex.eur+=t.eur; ex.gbp+=t.gbp; ex.parts.push(t); }
+      else merged.push({combined:true,to:t.to,eur:t.eur,gbp:t.gbp,parts:[t]});
+    } else { merged.push({...t,combined:false,parts:[t]}); }
+  });
+
+  let shtml = '<div class="results-title">Settlement — who pays who</div>';
+  if (!transfers.length) { shtml += '<p class="empty">Nothing to settle yet.</p>'; }
+  else {
+    merged.forEach(m => {
+      if (m.combined && m.parts.length > 1) {
+        shtml += '<div class="transfer-row" style="flex-direction:column;align-items:flex-start;gap:6px"><div style="display:flex;align-items:center;gap:8px;width:100%"><span style="font-weight:500">Rachael &amp; Rhys</span><span style="color:#888780">pay</span><span style="font-weight:500">'+m.to+'</span><span class="transfer-amt"><strong>'+fmtG(m.gbp)+'</strong> <span style="color:#888780;font-size:12px">/ '+fmtE(m.eur)+'</span></span></div><div style="font-size:12px;color:#6b6a66;padding-left:4px;border-left:2px solid #dddcda;margin-left:2px">'+m.parts.map(p=>p.from+': <strong>'+fmtG(p.gbp)+'</strong> / '+fmtE(p.eur)).join(' &nbsp;·&nbsp; ')+'</div></div>';
+      } else {
+        const t=m.parts[0];
+        const amt=t.inGBP?'<strong>'+fmtG(t.gbp)+'</strong> <span style="color:#888780;font-size:12px">/ '+fmtE(t.eur)+'</span>':'<strong>'+fmtE(t.eur)+'</strong>';
+        shtml += '<div class="transfer-row"><span style="font-weight:500">'+t.from+'</span><span style="color:#888780">pays</span><span style="font-weight:500">'+t.to+'</span><span class="transfer-amt">'+amt+'</span></div>';
+      }
+    });
+    shtml += '<p class="note">Rachael, Rhys &amp; Louisa shown in £ first. Rate: £1 = €'+r.toFixed(4)+'.</p>';
+  }
+  document.getElementById('settlement').innerHTML = shtml;
+}
+
+// ── Firebase listeners ───────────────────────────────────────
+function loadAll() {
+  setSync(true);
+
+  onValue(ref(db,'fxRate'), snap => {
+    isUpdating = true;
+    if (snap.exists()) document.getElementById('fxRate').value = snap.val();
+    isUpdating = false;
+    calc();
+  });
+
+  onValue(ref(db,'kitty'), snap => {
+    isUpdating = true;
+    if (snap.exists()) {
+      const data = snap.val();
+      [...people,'Lucy'].forEach(p => {
+        const el = document.getElementById('k_'+p.toLowerCase());
+        if (el && data[p.toLowerCase()] !== undefined) el.value = data[p.toLowerCase()] || '';
+      });
+    }
+    isUpdating = false;
+    calc();
+  });
+
+  onValue(ref(db,'spend'), snap => {
+    spendData = snap.exists() ? snap.val() : {};
+    document.getElementById('spendRows').innerHTML = '';
+    Object.entries(spendData).forEach(([id,s]) => renderSpendRow(id, s.date||'', s.desc||'', s.amt||''));
+    calc();
+  });
+
+  onValue(ref(db,'expenses'), snap => {
+    isUpdating = true;
+    if (snap.exists()) {
+      const data = snap.val();
+      fixedExps.forEach(exp => {
+        if (data[exp]) {
+          document.getElementById(exp).value = data[exp].amt || '';
+          document.getElementById(exp+'Payer').value = data[exp].payer || '';
+          const sharers = data[exp].sharers || [];
+          const names = exp==='accom'?[...people,'Lucy']:people;
+          names.forEach(p => {
+            const cb = document.getElementById('sh_'+exp+'_'+p);
+            if (cb) cb.checked = sharers.includes(p);
+          });
+        }
+      });
+    }
+    isUpdating = false;
+    calc();
+  });
+
+  onValue(ref(db,'activities'), snap => {
+    activityData = snap.exists() ? snap.val() : {};
+    document.getElementById('activityRows').innerHTML = '';
+    Object.entries(activityData).forEach(([id,a]) => {
+      renderActivity(id, a.name||'', a.amt||0, a.payer||'', a.sharers||[...people,'Lucy'], a.currency||'EUR');
+    });
+    calc();
+  });
+}
+
+buildFixedSharers();
+loadAll();
+
+window.addSpendRow = window.addSpendRow;
+window.addActivity = window.addActivity;
+window.saveKitty = window.saveKitty;
+window.saveExpenses = window.saveExpenses;
+window.onRateChange = window.onRateChange;
+window.switchTab = window.switchTab;
+</script>
+</body>
+</html>
