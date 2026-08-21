@@ -348,9 +348,11 @@ function renderSpendRow(rowId, date, desc, amt) {
     saveSpend();
   });
   const di2 = document.createElement('input'); di2.type='text'; di2.placeholder='e.g. Plodine'; di2.value=desc;
+  let di2Timer;
   di2.addEventListener('input', function() {
     if (spendData[rowId]) spendData[rowId].desc = this.value;
-    saveSpend();
+    clearTimeout(di2Timer);
+    di2Timer = setTimeout(saveSpend, 800);
   });
   const di3 = document.createElement('input'); di3.type='number'; di3.placeholder='€0'; di3.min='0'; di3.step='0.01'; di3.value=amt||'';
   di3.addEventListener('input', function() {
@@ -397,9 +399,11 @@ function renderActivity(actId, name, amt, payer, sharers, currency) {
   top.className = 'activity-top';
 
   const ni = document.createElement('input'); ni.type='text'; ni.placeholder='Activity name'; ni.value=name;
+  let niTimer;
   ni.addEventListener('input', function() {
     if (activityData[actId]) activityData[actId].name = this.value;
-    saveActivities();
+    clearTimeout(niTimer);
+    niTimer = setTimeout(saveActivities, 800);
   });
 
   const ai = document.createElement('input'); ai.type='number'; ai.placeholder='0'; ai.min='0'; ai.step='1'; ai.value=amt||'';
