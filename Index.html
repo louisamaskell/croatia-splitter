@@ -629,8 +629,13 @@ function loadAll() {
 
   onValue(ref(db,'spend'), snap => {
     spendData = snap.exists() ? snap.val() : {};
-    document.getElementById('spendRows').innerHTML = '';
-    Object.entries(spendData).forEach(([id,s]) => renderSpendRow(id, s.date||'', s.desc||'', s.amt||''));
+    // Don't re-render if user is focused inside a spend row
+    const active = document.activeElement;
+    const inSpend = active && active.closest('.spend-row-grid');
+    if (!inSpend) {
+      document.getElementById('spendRows').innerHTML = '';
+      Object.entries(spendData).forEach(([id,s]) => renderSpendRow(id, s.date||'', s.desc||'', s.amt||''));
+    }
     calc();
   });
 
@@ -657,10 +662,15 @@ function loadAll() {
 
   onValue(ref(db,'activities'), snap => {
     activityData = snap.exists() ? snap.val() : {};
-    document.getElementById('activityRows').innerHTML = '';
-    Object.entries(activityData).forEach(([id,a]) => {
-      renderActivity(id, a.name||'', a.amt||0, a.payer||'', a.sharers||[...people,'Lucy'], a.currency||'EUR');
-    });
+    // Don't re-render if user is focused inside an activity row
+    const active = document.activeElement;
+    const inActivity = active && active.closest('.activity-item');
+    if (!inActivity) {
+      document.getElementById('activityRows').innerHTML = '';
+      Object.entries(activityData).forEach(([id,a]) => {
+        renderActivity(id, a.name||'', a.amt||0, a.payer||'', a.sharers||[...people,'Lucy'], a.currency||'EUR');
+      });
+    }
     calc();
   });
 }
